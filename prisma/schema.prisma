@@ -1,0 +1,36 @@
+datasource database {
+    provider = "sqlite"
+    url      = env("DATABASE_URL")
+}
+
+generator db {
+    provider             = "prisma-client-py"
+    recursive_type_depth = 5
+    interface            = "asyncio"
+}
+
+// Satu baris = satu AVL record dari tracker. Satuan disimpan apa adanya dari device:
+//   odometer (m), battery_voltage (mV), power_input (mV), ignition_on_counter (detik),
+//   hourmeter (jam), speed (km/h), altitude (m), angle (derajat)
+model tracking {
+    id                  Int      @id @default(autoincrement())
+    imei                String
+    device_time         DateTime // waktu record menurut tracker (UTC)
+    latitude            Float
+    longitude           Float
+    altitude            Int
+    angle               Int
+    speed               Int
+    odometer            BigInt?
+    hourmeter           Float?
+    battery_voltage     Int?
+    power_input         Int?
+    operate_status      Int?
+    gsm_signal          Int?
+    ignition_on_counter BigInt?
+    created_at          DateTime @default(now())
+
+    // retransmisi dari tracker tidak membuat baris ganda
+    @@unique([imei, device_time])
+    @@index([imei, device_time])
+}

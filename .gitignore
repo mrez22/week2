@@ -1,0 +1,15 @@
+# environment
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# database (generated)
+*.db
+*.db-journal
+
+# editor / os
+.vscode/
+.idea/
+.DS_Store
